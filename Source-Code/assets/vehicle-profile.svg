@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" fill="none">
+  <defs>
+    <linearGradient id="paint" x2="0.15" y2="1">
+      <stop stop-color="#e0fff8"/>
+      <stop offset=".46" stop-color="#6bdecb"/>
+      <stop offset=".5" stop-color="#30aa9d"/>
+      <stop offset="1" stop-color="#145759"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2=".6">
+      <stop stop-color="#478989"/>
+      <stop offset="1" stop-color="#072932"/>
+    </linearGradient>
+    <g id="wheel">
+      <circle r="19" fill="#08252b" stroke="#90d5cd"/>
+      <circle r="12" stroke="#bcebe5" stroke-width="2"/>
+      <path d="M0-11V11M-11 0H11M-8-8 8 8M8-8-8 8" stroke="#7ab5b2" stroke-width="2.5"/>
+      <circle r="4" fill="#17454b" stroke="#d3fff6"/>
+    </g>
+  </defs>
+  <ellipse cx="121" cy="85" rx="112" ry="5" fill="#051d25" opacity=".5"/>
+  <path d="M9 65 14 43 45 35Q77 12 99 12L125 12Q148 12 182 38L213 45Q229 48 231 63L229 72 211 74Q208 43 188 44Q166 44 165 75H76Q75 43 52 44Q31 44 29 73L11 71Z" fill="url(#paint)" stroke="#aefff1" stroke-width="1.6"/>
+  <path d="M54 36Q79 17 100 17H122Q143 17 172 38L114 37 110 17 106 37Z" fill="url(#glass)" stroke="#326d70"/>
+  <path d="M78 36 83 21M112 39 111 68M159 40Q165 49 155 68H80L71 40" stroke="#16595e"/>
+  <path d="M84 43h10m28 0h10M15 49l14 2M200 48l25 4-6 5-12-2Z" stroke="#ecfffb" stroke-width="3" stroke-linecap="round"/>
+  <path d="M15 47 34 49" stroke="#ff996d" stroke-width="4"/>
+  <path d="M84 65 156 61M219 66h10" stroke="#85e4d8" stroke-width="2"/>
+  <use href="#wheel" x="52" y="65"/>
+  <use href="#wheel" x="188" y="65"/>
+</svg>

@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ماشین من">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <title>ماشین من</title>
+  <script src="client/theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-car" viewBox="0 0 24 24"><path d="m5 10 1.7-4a2 2 0 0 1 1.8-1.2h7A2 2 0 0 1 17.3 6l1.7 4M5 10h14a2 2 0 0 1 2 2v5H3v-5a2 2 0 0 1 2-2Zm0 7v2m14-2v2M6.5 13.5h2m7 0h2"/></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12M4 5h.01M4 12h.01M4 19h.01"/></symbol>
+    <symbol id="icon-tools" viewBox="0 0 24 24"><path d="M15 5a5 5 0 0 0-5.8 6.7L3.8 17a2.3 2.3 0 0 0 3.2 3.2l5.3-5.4A5 5 0 0 0 19 9l-3.2 2-2.6-2.6z"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.6 2.3 2 .9 2.1-1.2 2.8 2.8-1.2 2.1.9 2L23 12l-1.8 1.1-.9 2 1.2 2.1-2.8 2.8-2.1-1.2-2 .9L14 22h-4l-.6-2.3-2-.9L5.3 20l-2.8-2.8 1.2-2.1-.9-2L1 12l1.8-1.1.9-2-1.2-2.1L5.3 4l2.1 1.2 2-.9Z" transform="translate(2 2) scale(.83)"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-back" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l4.8-.9L20 8l-4-4L4.9 15.2Z"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="15" rx="3"/><path d="M8 3v6m8-6v6M4 11h16m-11 5h6"/></symbol>
+    <symbol id="icon-install" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M5 3v18l3-2 4 2 4-2 3 2V3l-3 2-4-2-4 2zM9 9h6m-6 4h6m-6 4h3"/></symbol>
+    <symbol id="icon-support" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm4 5h8m-8 4h5"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+  </svg>
+
+  <div id="startupSplash" class="startup-splash" role="status" aria-live="polite">
+    <div class="startup-inner">
+      <div class="startup-mark"><img src="/assets/mashin-man-logo.png" alt="" width="132" height="132"></div>
+      <p class="startup-name">ماشین من</p>
+      <p class="startup-caption">همراه خودروی شما</p>
+      <span class="startup-progress" aria-hidden="true"></span>
+      <span class="sr-only">در حال آماده‌سازی برنامه</span>
+    </div>
+  </div>
+  <main class="shell" id="mainContent">
+    <header class="masthead">
+      <img class="brand-mark" src="/assets/mashin-man-logo.png" alt="" width="44" height="44">
+      <div><p class="brand">ماشین من</p><p class="brand-caption">سرویس و نگهداری خودرو</p></div>
+    </header>
+
+    <div id="appNotice" class="notice notice--success" role="status" hidden></div>
+
+    <p id="authProgress" class="sr-only" role="status" aria-live="polite"></p>
+    <section id="authView" class="auth" aria-labelledby="landingTitle" hidden>
+      <div id="landingIntro" class="landing stack">
+        <section class="vehicle landing-hero" aria-labelledby="landingTitle">
+          <div class="landing-lead">
+            <h1 id="landingTitle" tabindex="-1">ماشینت رو بهتر بشناس،<br><span>سرویس‌ها رو فراموش نکن.</span></h1>
+            <p>همهٔ سوابق، هزینه‌ها و موعد تعویض قطعات خودرو در یک جای ساده و مرتب؛ هر وقت لازم شد، در دسترس شما.</p>
+          </div>
+          <div class="landing-scene">
+            <div class="landing-art" aria-hidden="true"></div>
+          </div>
+          <div id="landingActions" class="actions"><button class="button button--primary" data-action="landingSignup" type="button">ثبت‌نام</button><button class="button button--secondary" data-action="landingLogin" type="button">ورود به حساب</button></div>
+        </section>
+        <div id="landingInstall" class="landing-install stack" hidden>
+          <button id="installApp" class="button button--primary" type="button" aria-controls="installHelp" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-install"/></svg>نصب برنامه</button>
+          <p id="installHelp" class="notice" role="status" hidden></p>
+        </div>
+        <div class="landing-features">
+          <article class="surface surface--glass"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><h2>موعد بعدی</h2><p>تشخیص زمان تعویض بر اساس کارکرد خودرو</p></article>
+          <article class="surface surface--glass"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg><h2>سابقهٔ سرویس</h2><p>ثبت و مرور سوابق تعویض قطعات</p></article>
+          <article class="surface surface--glass"><svg class="icon" aria-hidden="true"><use href="#icon-tools"/></svg><h2>متخصصان</h2><p>مدیریت تعمیرکاران و مراکز انتخابی شما</p></article>
+          <article class="surface surface--glass"><svg class="icon" aria-hidden="true"><use href="#icon-receipt"/></svg><h2>رسیدها و هزینه‌ها</h2><p>ثبت هزینه و عکس رسید سرویس</p></article>
+        </div>
+        <section id="landingHow" class="surface surface--glass landing-guide" aria-labelledby="landingHowTitle">
+          <h2 id="landingHowTitle">فقط سه قدم تا یک خودروی منظم‌تر</h2>
+          <ol class="landing-steps">
+            <li><span aria-hidden="true">۱</span><div><h3>خودرو را معرفی کنید</h3><p>مدل خودرو و در صورت اطلاع، کیلومتر فعلی را وارد کنید.</p></div></li>
+            <li><span aria-hidden="true">۲</span><div><h3>آخرین سرویس را ثبت کنید</h3><p>تاریخ، کیلومتر، قطعات تعویض‌شده و در صورت تمایل هزینه را ثبت کنید.</p></div></li>
+            <li><span aria-hidden="true">۳</span><div><h3>موعد بعدی را بررسی کنید</h3><p>هر بار کیلومتر خودرو تغییر کرد، کارکرد را به‌روز کنید تا فاصله تا موعدها دقیق بماند.</p></div></li>
+          </ol>
+        </section>
+        <section class="landing-benefit surface" aria-labelledby="landingBenefitTitle">
+          <h2 id="landingBenefitTitle">دیگر دنبال رسید سرویس نگردید.</h2>
+          <p>وقتی به تعمیرگاه می‌روید، سوابق قبلی و قیمت‌های ثبت‌شده را در دسترس دارید و برای موعد بعدی راحت‌تر برنامه‌ریزی می‌کنید.</p>
+          <ul class="landing-checks"><li>ثبت چند قطعه در یک سرویس</li><li>مرور جزئیات و عکس رسید قبلی</li><li>دسترسی به متخصصان ذخیره‌شده</li></ul>
+        </section>
+        <section class="vehicle landing-final" aria-labelledby="landingFinalTitle">
+          <h2 id="landingFinalTitle">از سرویس بعدی شروع کنید.</h2>
+          <p>یک قدم کوچک برای نظم بیشتر و خیال راحت‌تر.</p>
+          <button id="landingBottomSignup" class="button button--primary" type="button">شروع با ماشین من</button>
+        </section>
+      </div>
+      <div id="authPanel" class="surface surface--glass stack" hidden>
+      <button class="button button--text auth-return" type="button" data-action="backToLanding"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg>صفحهٔ اصلی</button>
+      <h1 id="authTitle" tabindex="-1">ورود به حساب</h1>
+      <form id="loginForm" class="stack" novalidate>
+        <div class="field"><label for="loginPhone">شماره موبایل</label><input id="loginPhone" name="mobile" type="tel" dir="ltr" autocomplete="username" required></div>
+        <div class="field"><label for="loginPassword">رمز عبور</label><input id="loginPassword" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="128" required></div>
+        <p id="loginError" class="notice notice--error" role="alert" tabindex="-1" hidden></p>
+        <button class="button button--primary" type="submit">ورود</button>
+        <button class="button button--text" type="button" data-action="forgotPassword">فراموشی رمز</button>
+      </form>
+      <button class="button button--secondary full" type="button" data-action="openRegistration">ثبت‌نام</button>
+      <form id="registrationForm" class="stack" novalidate hidden>
+        <div class="field"><label for="registerPhone">شماره موبایل</label><input id="registerPhone" name="mobile" type="tel" dir="ltr" autocomplete="username" required></div>
+        <div class="field"><label for="registerPassword">رمز عبور</label><input id="registerPassword" name="password" type="password" dir="ltr" minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="passwordHint" required><small id="passwordHint">۸ تا ۱۲۸ نویسه</small></div>
+        <details class="part-options disclosure">
+          <summary><span>اطلاعات اختیاری</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+          <div class="stack disclosure-content">
+            <label class="field"><span>نام</span><input name="name" autocomplete="name" maxlength="120"></label>
+            <label class="field"><span>شهر</span><input name="city" autocomplete="address-level2" maxlength="120"></label>
+          </div>
+        </details>
+        <p id="registrationError" class="notice notice--error" role="alert" tabindex="-1" hidden></p>
+        <button class="button button--primary" type="submit">ثبت‌نام</button>
+        <button class="button button--text" type="button" data-action="backToLogin">بازگشت به ورود</button>
+      </form>
+      <form id="signupForm" class="stack" hidden>
+        <p class="notice" role="status">کد شش‌رقمی ثبت‌نام را تا ۲ دقیقه وارد کنید. این کد را در اختیار دیگران نگذارید.</p>
+        <div class="field">
+          <label for="signupCode">کد تأیید موبایل</label>
+          <input id="signupCode" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required aria-describedby="signupError">
+        </div>
+        <p id="signupError" class="notice notice--error" role="alert" hidden></p>
+        <button class="button button--primary" type="submit">تأیید و ساخت حساب</button>
+        <button class="button button--text" type="button" data-action="openSignupDraft">اصلاح اطلاعات یا درخواست دوباره</button>
+        <button class="button button--text" type="button" data-action="backToLogin">بازگشت به ورود</button>
+      </form>
+      <form id="passwordRecoveryForm" class="stack" novalidate hidden>
+        <p id="recoveryDemo" class="notice" hidden><strong>شبیه‌سازی دمو</strong><br>تغییر رمز واقعی در این حالت انجام نمی‌شود.</p>
+        <label class="field"><span>شماره موبایل</span><input name="mobile" type="tel" dir="ltr" autocomplete="username" required></label>
+        <div id="passwordRecoveryCode" class="stack" hidden>
+          <label class="field"><span>کد یک‌بارمصرف</span><input name="code" inputmode="numeric" dir="ltr" autocomplete="one-time-code"></label>
+          <div class="field"><label for="resetPassword">رمز عبور جدید</label><input id="resetPassword" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="8" maxlength="128"></div>
+        </div>
+        <p id="passwordRecoveryError" class="notice notice--error" role="alert" hidden></p>
+        <button class="button button--primary" type="submit">ادامه</button>
+        <button class="button button--text" type="button" data-action="backToLogin">بازگشت به ورود</button>
+      </form>
+      </div>
+    </section>
+
+    <section id="homeView" class="page" aria-labelledby="homeTitle" hidden>
+      <div class="section-heading home-notification-toolbar">
+          <h1 id="homeTitle" tabindex="-1">خانه</h1>
+          <button id="openNotifications" class="button button--secondary notification-bell" type="button" aria-label="یادآورها">
+            <svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg><span>یادآورها</span><span id="notificationsCount" class="notification-count" aria-hidden="true" hidden>۰</span>
+          </button>
+        </div>
+      <section id="dashboardLoading" class="surface loading" role="status">
+        <span class="skeleton skeleton--short" aria-hidden="true"></span>
+        <span class="skeleton" aria-hidden="true"></span>
+        <p>در حال دریافت اطلاعات…</p>
+      </section>
+      <section id="dashboardError" class="surface" hidden>
+        <p class="notice notice--error" role="alert" tabindex="-1">دریافت اطلاعات انجام نشد.</p>
+        <button class="button button--secondary" type="button" data-action="retryDashboard">تلاش مجدد</button>
+      </section>
+      <div id="dashboardContent" class="page" hidden>
+        <details id="garageDisclosure" class="surface surface--glass garage disclosure">
+          <summary id="garageTitle">
+            <span class="garage-summary-label"><span class="garage-heading-label">خودروهای من</span><span id="garageActiveModel" class="small muted">خودرویی ثبت نشده</span></span>
+            <span id="garageVehicleCount" class="garage-count">۰ خودرو</span>
+            <span id="garageToggle" class="garage-toggle"><span class="garage-show">نمایش</span><span class="garage-hide">بستن</span><svg id="garageChevron" class="icon garage-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></span>
+          </summary>
+          <div class="disclosure-content stack">
+            <div id="garageList" class="garage-list" role="group" aria-label="انتخاب خودروی فعال"></div>
+            <p id="garageEmpty" class="muted" role="status">برای شروع، نخستین خودرو را اضافه کنید. هر وقت خواستید می‌توانید این کار را انجام دهید.</p>
+            <div class="garage-actions">
+              <button id="addVehicle" class="button button--secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>افزودن خودرو</button>
+              <button id="editActiveVehicle" class="button button--text" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg>ویرایش خودروی فعال</button>
+            </div>
+          </div>
+        </details>
+        <section id="welcomeGuide" class="surface surface--glass welcome-guide stack" aria-labelledby="welcomeTitle" hidden>
+          <div class="section-heading"><span class="guide-chip">راهنمای شروع</span><button id="skipWelcomeGuide" class="button button--text" type="button">بعداً</button></div>
+          <h2 id="welcomeTitle">برای اولین سرویس آماده‌اید؟</h2>
+          <p id="welcomeDescription">برای شروع، خودرو یا هدف خود را انتخاب کنید.</p>
+          <button id="beginGuide" class="button button--primary full" type="button">انتخاب مسیر شروع</button>
+        </section>
+          <div id="vehicleContent" class="page" hidden>
+        <div class="hero-group">
+          <section class="surface surface--glass vehicle" aria-labelledby="vehicleModel">
+            <div class="vehicle-top">
+              <div><p class="muted small">خودروی من</p><h2 id="vehicleModel"></h2></div>
+              <span class="vehicle-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-car"/></svg></span>
+            </div>
+            <div class="vehicle-bottom">
+              <div><p class="muted small">کارکرد فعلی</p><p id="vehicleMileage" class="mileage">کارکرد ثبت نشده است</p></div>
+              <button class="button button--text edit-mileage" type="button" data-action="editMileage"><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg>ویرایش کارکرد</button>
+            </div>
+            <p id="vehicleMileageChecked" class="muted small">زمان آخرین تأیید کارکرد مشخص نیست.</p>
+            <form id="mileageForm" class="stack" novalidate hidden>
+              <div class="field"><label for="currentKm">کارکرد جدید (کیلومتر)</label><input id="currentKm" name="currentKm" inputmode="numeric" dir="ltr" required aria-describedby="currentKmHint currentKmError"><small id="currentKmHint">۰ تا ۹٬۹۹۹٬۹۹۹ کیلومتر</small><p class="field-error" id="currentKmError" role="alert" hidden></p></div>
+              <div class="actions"><button id="updateKm" class="button button--primary" type="submit">به‌روزرسانی</button><button class="button button--secondary" type="button" data-action="cancelMileage">انصراف</button></div>
+            </form>
+          </section>
+          <button id="openServiceForm" class="button button--primary full" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>ثبت سرویس</button>
+        </div>
+
+        <section id="homeEmpty" class="surface empty" hidden>
+          <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg></span>
+          <h2>هنوز سرویسی ثبت نشده</h2>
+          <p>با ثبت اولین سرویس، موعدها و سوابق اینجا دیده می‌شوند.</p>
+          <button class="button button--text" type="button" data-action="openServiceForm">ثبت اولین سرویس<svg class="icon icon--next" aria-hidden="true"><use href="#icon-back"/></svg></button>
+        </section>
+
+        <section id="homeDue" class="stack" aria-labelledby="homeDueTitle" hidden>
+          <div id="homeDueSummary" class="surface surface--glass stack">
+            <div class="section-heading home-due-heading"><h2 id="homeDueTitle">موعدها</h2><button class="button button--text" type="button" data-action="viewAllParts">مشاهدهٔ همه<svg class="icon icon--next" aria-hidden="true"><use href="#icon-back"/></svg></button></div>
+            <div id="status" class="status-list" role="group" aria-label="خلاصهٔ وضعیت قطعات"></div>
+            <div id="homeDueMessage" class="home-due-message" hidden><span id="homeDueMessageIcon" class="home-due-message-icon" aria-hidden="true"></span><p class="home-due-note" role="status" hidden></p></div>
+          </div>
+          <div id="dueKm" class="stack"></div>
+        </section>
+
+        <section id="monthlyReport" class="surface surface--glass monthly-report stack" aria-labelledby="monthTitle">
+          <div class="section-heading"><h2 id="monthTitle" tabindex="-1">گزارش ماهانه</h2><span class="guide-chip">از سوابق خودروی شما</span></div>
+          <div class="month-controls"><button id="previousMonth" type="button" class="button button--secondary" aria-label="ماه قبل">قبلی</button><strong id="monthLabel" aria-live="polite"></strong><button id="nextMonth" type="button" class="button button--secondary" aria-label="ماه بعد">بعدی</button></div>
+          <div class="month-stats">
+            <div><span class="muted small">سرویس‌های این ماه</span><strong id="monthServiceCount">۰</strong></div>
+            <div><span class="muted small">هزینه‌های ثبت‌شده</span><strong id="monthKnownCost">قیمتی ثبت نشده است</strong></div>
+          </div>
+          <p id="monthNote" class="small muted" role="status"></p>
+          <button id="monthOpenHistory" class="button button--text full" type="button">مشاهدهٔ سوابق سرویس<svg class="icon icon--next" aria-hidden="true"><use href="#icon-back"/></svg></button>
+        </section>
+        <section id="homeRecent" class="surface stack home-recent" aria-labelledby="homeRecentTitle" hidden>
+          <div class="section-heading"><h2 id="homeRecentTitle">دو سرویس اخیر</h2><button class="button button--text" type="button" data-action="viewAllHistory">همهٔ سوابق<svg class="icon icon--next" aria-hidden="true"><use href="#icon-back"/></svg></button></div>
+          <div id="recentHistoryList" class="stack"></div>
+        </section>
+        <section class="surface stack home-help" aria-labelledby="homeHelpTitle">
+          <div class="section-heading"><h2 id="homeHelpTitle">در ماشین من چه کارهایی می‌شود کرد؟</h2></div>
+          <p class="muted small">هر وقت نیاز داشتید، از این راه‌های مستقیم استفاده کنید.</p>
+          <div class="guide-shortcuts">
+            <button class="button button--secondary" type="button" data-guide-go="mileage"><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg><span>واردکردن کارکرد</span></button>
+            <button class="button button--secondary" type="button" data-guide-go="service"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg><span>ثبت سرویس جدید</span></button>
+            <button class="button button--secondary" type="button" data-guide-go="history"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg><span>مشاهدهٔ سوابق</span></button>
+            <button class="button button--secondary" type="button" data-guide-go="specialists"><svg class="icon" aria-hidden="true"><use href="#icon-tools"/></svg><span>متخصصان من</span></button>
+          </div>
+        </section>
+        <aside id="homeAd" class="surface" aria-label="تبلیغ" hidden></aside>
+        </div>
+        <button id="reopenGuide" class="button button--text full" type="button">راهنمای شروع</button>
+      </div>
+    </section>
+
+    <section id="notificationsView" class="page" aria-labelledby="notificationsTitle" hidden>
+      <div class="screen-heading">
+        <button id="closeNotifications" class="button button--icon" type="button" aria-label="بازگشت به خانه"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+        <h1 id="notificationsTitle" tabindex="-1">یادآورها</h1>
+      </div>
+      <p class="muted small">موعدهای فعال همهٔ خودروهای شما، بر اساس کارکرد ثبت‌شده.</p>
+      <p id="notificationsLoading" class="surface" role="status" hidden>در حال دریافت یادآورها…</p>
+      <section id="notificationsError" class="surface stack" hidden><p role="alert">دریافت یادآورها انجام نشد.</p><button id="retryNotifications" class="button button--secondary" type="button">تلاش مجدد</button></section>
+      <section id="notificationsEmpty" class="surface empty" hidden><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg></span><h2>یادآور فعالی ندارید</h2><p>وقتی موعد قطعه‌ای نزدیک شود یا زمان به‌روزرسانی کارکرد برسد، یادآور آن در این فهرست ظاهر می‌شود.</p></section>
+      <div id="notificationList" class="stack"></div>
+      <button id="notificationSettings" class="button button--secondary full" type="button">تنظیمات یادآورها</button>
+    </section>
+
+    <section id="garageView" class="page" aria-labelledby="garageFormTitle" hidden>
+      <div class="screen-heading"><button class="button button--icon" id="backGarage" type="button" aria-label="بازگشت به خانه"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button><h1 id="garageFormTitle" tabindex="-1">افزودن خودرو</h1></div>
+      <section class="surface surface--glass stack">
+        <p class="muted">سرویس‌ها، کارکرد و هزینه‌های هر خودرو جداگانه نگهداری می‌شوند.</p>
+        <form id="garageForm" class="stack" novalidate>
+          <label class="field"><span>مدل خودرو</span><input name="model" maxlength="120" required autocomplete="off"></label>
+          <label class="field"><span>سال ساخت (اختیاری)</span><input name="year" inputmode="numeric" dir="ltr"></label>
+          <label class="field" id="garageMileageField"><span>کارکرد فعلی (اختیاری، کیلومتر)</span><input name="currentKm" inputmode="numeric" dir="ltr"><small>۰ تا ۹٬۹۹۹٬۹۹۹ کیلومتر</small></label>
+          <p id="garageError" class="notice notice--error" role="alert" hidden></p>
+          <button class="button button--primary full" type="submit">ذخیرهٔ خودرو</button>
+          <button id="cancelGarage" class="button button--text full" type="button">بعداً</button>
+        </form>
+      </section>
+    </section>
+
+    <section id="recordsView" class="page" aria-labelledby="recordsTitle" hidden>
+      <div class="section-heading records-heading"><h1 id="recordsTitle" tabindex="-1">قطعات و سابقه</h1><button id="recordsAddService" class="button button--primary" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>ثبت سرویس</button></div>
+      <div class="segmented" role="group" aria-label="نمایش قطعات یا سوابق">
+        <button class="button" type="button" aria-pressed="true" aria-controls="partsPanel" data-action="viewAllParts">قطعات</button>
+        <button class="button" type="button" aria-pressed="false" aria-controls="historyPanel" data-action="viewAllHistory">سوابق</button>
+      </div>
+      <div id="partsPanel" class="stack">
+        <p class="parts-sort-note small muted" hidden>مرتب بر اساس فاصله تا موعد</p>
+        <p id="partsEmpty" class="surface empty" hidden>هنوز قطعه‌ای ثبت نشده است.</p>
+        <div id="allPartsList" class="stack"></div>
+      </div>
+      <div id="historyPanel" class="stack" hidden>
+        <p id="historyEmpty" class="surface empty" hidden>هنوز سابقه‌ای ثبت نشده است.</p>
+        <div id="historyList" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="specialistsView" class="page" aria-labelledby="specialistsTitle" hidden>
+      <div class="screen-heading">
+        <button class="button button--icon specialist-picker-back" type="button" aria-label="بازگشت به فرم سرویس"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+        <h1 id="specialistsTitle" tabindex="-1">متخصصان من</h1>
+      </div>
+      <div class="actions specialists-actions">
+        <button class="button button--primary" type="button" data-action="addSpecialist"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>افزودن دستی</button>
+        <button class="button button--secondary" type="button" data-action="findSpecialist"><svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg>یافتن متخصص نزدیک</button>
+      </div>
+      <p id="specialistSearchError" class="notice notice--error" role="alert" hidden>جست‌وجوی نزدیک در دسترس نیست. می‌توانید متخصص را دستی اضافه کنید.</p>
+      <form id="specialistSearchForm" class="surface stack" novalidate hidden>
+        <div class="field"><label for="specialistQuery">شهر یا محله</label><input id="specialistQuery" maxlength="120" required></div>
+        <button class="button button--secondary" type="submit">جست‌وجوی محدوده</button>
+        <button class="button button--text" type="button" data-action="nearMe"><svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg>استفاده از موقعیت فعلی</button>
+        <p id="locationHint" class="small muted" role="status">برای جست‌وجو، شهر یا محله را وارد کنید یا موقعیتتان را با اجازهٔ خودتان انتخاب کنید.</p>
+      </form>
+      <div class="specialist-search-results stack" role="group" aria-label="نتایج جست‌وجوی متخصص" hidden></div>
+      <p id="specialistsEmpty" class="surface empty" hidden>هنوز متخصصی اضافه نشده است.</p>
+      <div id="specialistsList" class="stack"></div>
+      <section id="specialistVisits" class="stack" aria-labelledby="specialistVisitsTitle" hidden>
+        <h2 id="specialistVisitsTitle">سوابق مراجعه</h2><div id="specialistVisitsList" class="stack"></div>
+      </section>
+      <aside id="specialistsAd" class="surface" aria-label="تبلیغ" hidden></aside>
+    </section>
+
+    <section id="settingsView" class="page" aria-labelledby="settingsTitle" hidden>
+      <h1 id="settingsTitle" tabindex="-1">تنظیمات</h1>
+      <details class="surface disclosure">
+        <summary><span>حساب کاربری</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+        <form id="accountForm" class="stack disclosure-content" novalidate>
+          <div class="account-identity"><span class="account-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><div class="stack account-mobile"><span class="muted small">شماره موبایل</span><strong><bdi id="accountPhone"></bdi></strong></div><span id="phoneVerified" class="badge" data-status="remaining" hidden>تأیید شده</span><span id="phoneUnverified" class="badge" data-status="near" hidden>تأیید نشده</span></div>
+          <div class="account-name-fields"><label class="field"><span>نام (اختیاری)</span><input name="name" autocomplete="given-name" maxlength="120"></label><label class="field"><span>نام خانوادگی (اختیاری)</span><input name="lastName" autocomplete="family-name" maxlength="120"></label></div>
+          <label class="field"><span>شهر (اختیاری)</span><input name="city" autocomplete="address-level2" maxlength="120"></label>
+          <p id="accountError" class="notice notice--error" role="alert" hidden></p>
+          <button class="button button--primary" type="submit">ذخیرهٔ مشخصات حساب</button>
+        </form>
+      </details>
+      <section class="surface stack" aria-labelledby="settingsGarageTitle">
+        <div class="section-heading"><h2 id="settingsGarageTitle" tabindex="-1">مدیریت خودروها</h2></div>
+        <p class="muted small" id="settingsGarageHint">خودروهای خود را اضافه، انتخاب یا ویرایش کنید.</p>
+        <div class="actions">
+          <button id="settingsAddVehicle" class="button button--primary" type="button">افزودن خودرو</button>
+          <button id="settingsManageVehicles" class="button button--secondary" type="button">انتخاب و مدیریت خودروها</button>
+        </div>
+      </section>
+      <section id="appearanceSettings" class="surface surface--glass stack appearance-settings" aria-labelledby="appearanceTitle">
+        <h2 id="appearanceTitle">ظاهر برنامه</h2>
+        <fieldset class="appearance-choices" aria-describedby="appearanceHint">
+          <legend class="sr-only">انتخاب پوسته</legend>
+          <label><input type="radio" name="appearanceTheme" value="system" checked><span>سیستم</span></label>
+          <label><input type="radio" name="appearanceTheme" value="light"><span>روشن</span></label>
+          <label><input type="radio" name="appearanceTheme" value="dark"><span>تیره</span></label>
+        </fieldset>
+        <p id="appearanceHint" class="small muted">در حالت سیستم، ظاهر برنامه با تنظیمات دستگاه هماهنگ می‌شود؛ انتخاب فقط روی این دستگاه باقی می‌ماند.</p>
+      </section>
+      <section class="surface stack" aria-labelledby="notificationPreferencesTitle">
+        <h2 id="notificationPreferencesTitle" tabindex="-1">یادآورها</h2>
+        <p class="muted small">نوع یادآورهایی را که داخل برنامه نمایش داده می‌شوند انتخاب کنید. این تنظیمات برای همهٔ خودروهای شما اعمال می‌شوند.</p>
+        <p id="notificationPreferencesLoading" class="muted small" role="status">در حال دریافت تنظیمات…</p>
+        <button id="retryNotificationPreferences" class="button button--secondary" type="button" hidden>دریافت دوبارهٔ تنظیمات</button>
+        <form id="notificationPreferencesForm" class="stack" hidden>
+          <label class="notification-toggle"><span><strong>نزدیک موعد</strong><small>تا ۵۰۰ کیلومتر مانده</small></span><input name="near" type="checkbox" role="switch"></label>
+          <label class="notification-toggle"><span><strong>موعد رسیده</strong><small>کارکرد فعلی برابر موعد تعویض</small></span><input name="due" type="checkbox" role="switch"></label>
+          <label class="notification-toggle"><span><strong>عبور از موعد</strong><small>کارکرد فعلی بیشتر از موعد تعویض</small></span><input name="overdue" type="checkbox" role="switch"></label>
+          <fieldset class="stack mileage-reminder-preference" aria-describedby="mileageReminderHint">
+            <legend><strong>یادآور به‌روزرسانی کارکرد</strong></legend>
+            <div class="mileage-interval-options">
+              <label><input name="mileageIntervalDays" type="radio" value="7"><span>۷ روز</span></label>
+              <label><input name="mileageIntervalDays" type="radio" value="14" checked><span>۱۴ روز</span></label>
+              <label><input name="mileageIntervalDays" type="radio" value="30"><span>۳۰ روز</span></label>
+              <label><input name="mileageIntervalDays" type="radio" value="0"><span>خاموش</span></label>
+            </div>
+            <p id="mileageReminderHint" class="muted small">هر چند روز یک‌بار می‌خواهید کارکرد خودرو را بررسی کنید؟ اگر در این مدت کارکرد را ثبت یا تأیید نکرده باشید، داخل برنامه به شما یادآوری می‌کنیم.</p>
+          </fieldset>
+          <p id="notificationPreferencesError" class="notice notice--error" role="alert" hidden></p>
+          <button type="submit" class="button button--secondary full">ذخیرهٔ تنظیمات یادآورها</button>
+        </form>
+      </section>
+      <section class="surface stack" aria-labelledby="supportEntryTitle">
+        <h2 id="supportEntryTitle">پشتیبانی</h2>
+        <p class="muted small">مشکل یا پیشنهاد خود را ثبت کنید و پاسخ‌ها را در همین بخش ببینید.</p>
+        <button id="openSupport" class="button button--secondary full" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-support"/></svg>درخواست‌های پشتیبانی</button>
+      </section>
+      <details class="surface disclosure">
+        <summary><span>حریم خصوصی</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+        <div class="stack disclosure-content">
+          <p class="muted small">اطلاعات خودروها و سوابق سرویس فقط در حساب خودتان نمایش داده می‌شوند.</p>
+          <ul class="stack privacy-list">
+            <li><strong>حساب و اطلاعات خودرو</strong><p class="muted small">شماره موبایل برای ورود و تأیید پیامکی استفاده می‌شود. رسیدها خصوصی‌اند؛ در خلاصهٔ اشتراکی فقط اطلاعات انتخاب‌شده نمایش داده می‌شود.</p></li>
+            <li><strong>موقعیت مکانی</strong><p class="muted small">فقط هنگام جست‌وجوی متخصص و با اجازهٔ شما از موقعیت استفاده می‌شود. می‌توانید به‌جای آن شهر یا محله را وارد کنید؛ مجوز را از تنظیمات مرورگر تغییر دهید.</p></li>
+            <li><strong>تنظیمات و یادآورها</strong><p class="muted small">ظاهر روی همین دستگاه ذخیره می‌شود؛ ترجیحات یادآورها در حساب شماست. یادآورهای سرویس و کارکرد در برنامه نمایش داده می‌شوند و خارج از برنامه ارسال نمی‌شوند.</p></li>
+            <li><strong>درخواست‌های پشتیبانی</strong><p class="muted small">متن درخواست و گفتگو فقط برای شما و مدیر مجاز با حساب مستقل پشتیبانی قابل دسترسی است. رمز، کد و اطلاعات حساس را در متن وارد نکنید. درخواست‌های فعال با حذف حساب حذف می‌شوند.</p></li>
+            <li><strong>حذف حساب</strong><p class="muted small">حذف حساب با تأیید رمز، اطلاعات فعال همهٔ خودروها و نشست‌ها را حذف می‌کند. نسخه‌های پشتیبان ایمنی ممکن است تا زمان مدیریت جداگانه باقی بمانند.</p></li>
+          </ul>
+          <p id="locationPermissionStatus" role="status" hidden></p>
+        </div>
+      </details>
+      <div class="stack"><button class="button button--secondary" type="button" data-action="signOut">خروج از حساب</button><button class="button button--danger" type="button" data-action="deleteAccount">درخواست حذف حساب و داده‌ها</button></div>
+    </section>
+
+
+    <section id="supportView" class="page" aria-labelledby="supportTitle" hidden>
+      <div class="screen-heading"><button id="backSupport" class="button button--icon" type="button" aria-label="بازگشت به تنظیمات"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button><h1 id="supportTitle" tabindex="-1">پشتیبانی</h1></div>
+      <p id="supportAvailability" class="surface muted small">درخواست‌های شما در حساب ذخیره می‌شوند و پاسخ در همین قسمت قابل مشاهده است.</p>
+      <button id="newSupportTicket" type="button" class="button button--primary full"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>ثبت درخواست جدید</button>
+      <form id="supportCreateForm" class="surface stack" novalidate hidden>
+        <h2>درخواست جدید</h2>
+        <div class="field"><label for="supportSubject">موضوع</label><input id="supportSubject" name="subject" maxlength="120" required></div>
+        <fieldset class="stack" aria-label="دسته‌بندی درخواست"><legend>دسته‌بندی</legend><div class="support-options">
+          <label><input type="radio" name="category" value="technical" checked><span>مشکل فنی</span></label>
+          <label><input type="radio" name="category" value="account"><span>حساب و ورود</span></label>
+          <label><input type="radio" name="category" value="suggestion"><span>پیشنهاد</span></label>
+          <label><input type="radio" name="category" value="other"><span>سایر</span></label>
+        </div></fieldset>
+        <div class="field"><label for="supportMessage">شرح درخواست</label><textarea id="supportMessage" name="message" rows="5" maxlength="4000" required aria-describedby="supportMessageHint"></textarea><small id="supportMessageHint">حداکثر ۴٬۰۰۰ نویسه؛ رمز، کد پیامک یا اطلاعات حساس را وارد نکنید. در این مرحله فایل پیوست پذیرفته نمی‌شود.</small></div>
+        <p id="supportCreateError" class="notice notice--error" role="alert" hidden></p>
+        <div class="actions"><button class="button button--primary" type="submit">ثبت درخواست</button><button id="cancelSupportCreate" class="button button--secondary" type="button">انصراف</button></div>
+      </form>
+      <section class="stack" aria-labelledby="supportListTitle">
+        <h2 id="supportListTitle">درخواست‌های من</h2>
+        <p id="supportListLoading" class="surface" role="status" hidden>در حال دریافت درخواست‌ها…</p>
+        <div id="supportListError" class="surface stack" hidden><p role="alert">دریافت درخواست‌ها انجام نشد.</p><button id="retrySupportList" type="button" class="button button--secondary">تلاش مجدد</button></div>
+        <div id="supportEmpty" class="surface empty" hidden><svg class="icon" aria-hidden="true"><use href="#icon-support"/></svg><p>هنوز درخواستی ثبت نکرده‌اید.</p></div>
+        <div id="supportList" class="stack"></div>
+        <button id="supportMore" type="button" class="button button--secondary full" hidden>درخواست‌های بیشتر</button>
+      </section>
+    </section>
+    <section id="supportTicketView" class="page" aria-labelledby="supportTicketMode" hidden>
+      <div class="screen-heading"><button id="backSupportTicket" class="button button--icon" type="button" aria-label="بازگشت به فهرست درخواست‌ها"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button><h1 id="supportTicketMode" tabindex="-1">درخواست پشتیبانی</h1></div>
+      <p id="supportThreadLoading" class="surface" role="status" hidden>در حال دریافت گفتگو…</p>
+      <div id="supportThreadError" class="surface stack" hidden><p role="alert">دریافت گفتگو انجام نشد.</p><button id="retrySupportThread" class="button button--secondary" type="button">تلاش مجدد</button></div>
+      <div id="supportTicketContent" class="page" hidden>
+        <section class="surface surface--glass stack" aria-labelledby="supportTicketSubject">
+          <div class="card-heading"><h2 id="supportTicketSubject"></h2><span id="supportTicketStatus" class="badge"></span></div>
+          <p id="supportTicketCategory" class="small muted"></p>
+          <p id="supportTicketReference" class="small muted support-reference"></p>
+          <p id="supportTicketUpdated" class="small muted"></p>
+          <div class="actions"><button id="refreshSupportTicket" class="button button--secondary" type="button">بررسی پاسخ تازه</button><button id="supportTicketToggle" class="button button--text" type="button">بستن درخواست</button></div>
+        </section>
+        <section class="stack" aria-labelledby="supportMessagesTitle"><h2 id="supportMessagesTitle">گفتگو</h2>
+          <button id="supportOlderMessages" type="button" class="button button--secondary full" hidden>پیام‌های قبلی</button>
+          <ol id="supportMessages" class="stack support-messages"></ol>
+        </section>
+        <p id="supportThreadNotice" class="notice notice--success" role="status" hidden></p>
+        <p id="supportClosedNotice" class="surface small muted" role="status" hidden>این درخواست بسته است. برای ادامهٔ گفتگو، درخواست را دوباره باز کنید.</p>
+        <form id="supportReplyForm" class="surface stack" novalidate>
+          <div class="field"><label for="supportReply">ارسال پیام</label><textarea id="supportReply" name="body" maxlength="4000" rows="4" required aria-describedby="supportReplyHint"></textarea>
+          <small id="supportReplyHint">رمز عبور، کد پیامک یا اطلاعات حساس را ننویسید.</small></div>
+          <p id="supportReplyError" class="notice notice--error" role="alert" hidden></p>
+          <button type="submit" class="button button--primary full">ارسال پیام</button>
+        </form>
+      </div>
+    </section>
+    <section id="partDetailView" class="page" aria-labelledby="partDetailTitle" hidden>
+      <div class="screen-heading"><button class="button button--icon" type="button" data-action="back" aria-label="بازگشت"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button><h1 id="partDetailTitle" tabindex="-1">جزئیات قطعه</h1></div>
+      <div id="partDetailContent" class="page"></div>
+      <section class="stack"><h2>سوابق قطعه</h2><div id="partHistoryList" class="stack"></div></section>
+      <aside id="partAd" class="surface" aria-label="تبلیغ" hidden></aside>
+    </section>
+
+    <section id="serviceDetailView" class="page" aria-labelledby="serviceDetailTitle" hidden>
+      <div class="screen-heading"><button class="button button--icon" type="button" data-action="back" aria-label="بازگشت"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button><h1 id="serviceDetailTitle" tabindex="-1">جزئیات نوبت</h1></div>
+      <section id="serviceDetailContent" class="surface surface--glass stack"></section>
+      <section class="stack" aria-labelledby="serviceDetailPartsTitle">
+        <div class="section-heading"><h2 id="serviceDetailPartsTitle">قطعات تعویض‌شده</h2></div>
+        <div id="serviceDetailParts" class="stack"></div>
+      </section>
+      <section id="serviceReceipt" class="surface service-detail-receipt stack" aria-labelledby="serviceReceiptTitle" hidden>
+        <div class="service-detail-receipt-heading"><span class="service-detail-receipt-icon"><svg class="icon" aria-hidden="true"><use href="#icon-receipt"/></svg></span><div><h2 id="serviceReceiptTitle">عکس رسید</h2><p id="savedReceiptNotice" class="muted small" role="status" hidden></p></div></div>
+        <img class="receipt" id="savedReceipt" alt="عکس رسید سرویس" hidden>
+        <button id="reloadSavedReceipt" class="button button--secondary full" type="button" hidden>دریافت دوبارهٔ عکس</button>
+        <div id="receiptActions" class="service-detail-receipt-actions">
+          <button class="button button--secondary" type="button" data-action="retryReceipt" hidden>افزودن عکس رسید</button>
+        </div>
+      </section>
+      <div class="service-detail-actions">
+        <button class="button button--primary" type="button" data-action="editService"><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg>ویرایش</button>
+        <button class="button button--secondary" type="button" data-action="shareService">اشتراک‌گذاری</button>
+      </div>
+      <div class="service-detail-danger">
+        <button class="button button--danger service-detail-delete" type="button" data-action="deleteService">حذف نوبت</button>
+      </div>
+    </section>
+
+    <section id="serviceView" class="page" aria-labelledby="serviceTitle" hidden>
+      <div class="screen-heading"><button class="button button--icon" type="button" data-action="backFromService" aria-label="بازگشت"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button><h1 id="serviceTitle" tabindex="-1">ثبت سرویس</h1></div>
+      <p id="serviceGuideHint" class="notice" role="status" hidden></p>
+      <form id="serviceForm" class="page" novalidate>
+        <fieldset id="serviceFields" class="page">
+          <legend class="sr-only">اطلاعات نوبت سرویس</legend>
+          <section class="surface stack" aria-labelledby="serviceInfoTitle">
+            <h2 id="serviceInfoTitle">اطلاعات نوبت</h2>
+            <div class="field-grid">
+              <div class="field"><label for="date">تاریخ سرویس</label><input id="date" name="date" type="text" dir="ltr" placeholder="۱۴۰۵/۰۱/۰۱" aria-describedby="dateHint dateError" required><small id="dateHint">شمسی؛ مثال: <bdi dir="ltr">۱۴۰۵/۰۱/۰۱</bdi></small><p id="dateError" class="field-error" role="alert" hidden></p></div>
+              <div class="field"><label for="serviceKm">کیلومتر زمان سرویس</label><input id="serviceKm" name="serviceKm" type="text" inputmode="numeric" dir="ltr" aria-describedby="serviceKmHint serviceKmError" required><small id="serviceKmHint">کارکرد خودرو هنگام سرویس</small><p id="serviceKmError" class="field-error" role="alert" hidden></p></div>
+            </div>
+            <div class="service-mileage-panel">
+              <div class="vehicle-bottom">
+                <div><p class="small">کارکرد فعلی خودرو</p><p id="serviceCurrentMileage" class="mileage">ثبت نشده</p></div>
+                <button class="button button--text edit-mileage" type="button" data-action="correctMileage" hidden><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg>اصلاح کارکرد</button>
+              </div>
+              <p id="mileageMismatch" class="mileage-hint" role="status" hidden>کیلومتر این سرویس بالاتر از کارکرد فعلی است. برای ثبت، کارکرد فعلی را به‌روز کنید.</p>
+              <p id="pendingMileage" class="notice notice--success" role="status" hidden></p><button id="cancelPendingMileage" class="button button--text edit-mileage" type="button" hidden>لغو اصلاح</button>
+            </div>
+          </section>
+
+          <section class="stack" aria-labelledby="formPartsTitle">
+            <div class="section-heading"><h2 id="formPartsTitle">قطعات تعویض‌شده</h2><span id="partCount" class="small muted" aria-live="polite"></span></div>
+            <div id="partsList" class="stack"></div>
+            <button id="addPart" class="button button--secondary full" type="button" aria-describedby="partLimit"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>افزودن قطعه</button>
+            <p id="partLimit" class="muted small">۱ تا ۳۰ قطعه در هر نوبت</p>
+          </section>
+
+          <details class="surface disclosure">
+            <summary><span>متخصص، محل و عکس رسید</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+            <div class="stack disclosure-content">
+              <div class="field"><label for="specialistId">متخصص</label><select id="specialistId" name="specialistId"><option value="">انتخاب نشده</option></select></div>
+              <div class="actions"><button class="button button--secondary" type="button" data-action="addSpecialist">افزودن دستی</button><button class="button button--secondary" type="button" data-action="findSpecialist">یافتن متخصص نزدیک</button></div>
+              <div class="field"><label for="serviceLocation">محل تعویض</label><input id="serviceLocation" name="serviceLocation" maxlength="500"></div>
+              <div class="field"><label for="receiptImage">افزودن عکس رسید</label><input id="receiptImage" type="file" name="receiptImage" accept="image/jpeg,image/png,image/webp" aria-describedby="receiptHint receiptError"><small id="receiptHint">JPEG، PNG یا WebP تا ۲ مگابایت (۲ MiB)</small><p id="receiptError" class="field-error" role="alert" hidden></p></div>
+              <figure id="receiptPreview" class="stack" hidden><img class="receipt" alt="پیش‌نمایش عکس رسید"><figcaption class="actions"><button class="button button--secondary" type="button" data-action="replaceReceipt">جایگزینی عکس</button><button class="button button--danger" type="button" data-action="removeReceipt">حذف عکس</button></figcaption></figure>
+            </div>
+          </details>
+        </fieldset>
+
+        <div id="error" class="notice notice--error" role="alert" tabindex="-1" hidden></div>
+        <p id="saveProgress" class="notice" role="status" hidden>در حال ذخیره…</p>
+        <div class="save-bar surface stack">
+          <div class="total"><span>جمع قیمت‌های ثبت‌شده</span><output id="serviceTotal" aria-live="polite">قیمتی ثبت نشده است</output></div>
+          <div class="actions"><button id="saveService" class="button button--primary" type="submit">ذخیرهٔ سرویس</button><button class="button button--primary" type="button" data-action="retrySave" hidden>تلاش مجدد</button><button id="cancelService" class="button button--secondary" type="button">انصراف</button></div>
+        </div>
+      </form>
+    </section>
+
+    <section id="recoveryView" class="surface stack" aria-labelledby="recoveryTitle" hidden>
+      <h1 id="recoveryTitle" tabindex="-1">نتیجهٔ ثبت سرویس</h1><p id="recoveryStatus" role="status">در حال بررسی نتیجهٔ ثبت…</p>
+      <div class="actions" id="recoveryActions" hidden><button class="button button--primary" type="button" data-action="checkRecovery">بررسی دوباره</button><button class="button button--danger" type="button" data-action="cancelRecovery">لغو امن و شروع دوباره</button></div>
+    </section>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav surface--glass" aria-label="ناوبری اصلی" hidden>
+    <button class="nav-item" type="button" aria-current="page" aria-controls="homeView" data-view="homeView"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg></span><span>خانه</span></button>
+    <button class="nav-item" type="button" aria-controls="recordsView" data-view="recordsView"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg></span><span>سرویس‌ها</span></button>
+    <button class="nav-item" type="button" aria-controls="specialistsView" data-view="specialistsView"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-tools"/></svg></span><span>متخصصان</span></button>
+    <button class="nav-item" type="button" aria-controls="settingsView" data-view="settingsView"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg></span><span>تنظیمات</span></button>
+  </nav>
+
+  <template id="partTemplate">
+    <details class="surface part-card disclosure" data-part-id="" open>
+      <summary>
+        <span class="part-heading"><strong data-part-name>قطعه</strong><small class="muted" data-part-summary hidden></small></span>
+        <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+      </summary>
+      <div class="stack disclosure-content">
+        <label class="field"><span>نوع قطعه</span><select data-field="type" required><option value="">انتخاب قطعه</option><option value="engine_oil">روغن موتور</option><option value="oil_filter">فیلتر روغن</option><option value="air_filter">فیلتر هوای موتور</option><option value="cabin_filter">فیلتر کابین</option><option value="front_brake_pad">لنت ترمز جلو</option><option value="rear_brake_pad">لنت ترمز عقب</option><option value="other">سایر</option></select></label>
+        <p class="field-error" data-error-for="type" role="alert" hidden></p>
+        <label class="field" hidden><span>نام قطعه</span><input data-field="customName" maxlength="120" disabled></label>
+        <p class="field-error" data-error-for="customName" role="alert" hidden></p>
+        <details class="part-options disclosure" data-part-options>
+          <summary><span>برند و قیمت (اختیاری)</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+          <div class="stack disclosure-content">
+            <label class="field"><span>برند</span><input data-field="brand" maxlength="120"></label>
+            <p class="field-error" data-error-for="brand" role="alert" hidden></p>
+            <label class="field"><span>قیمت (تومان)</span><input data-field="price" inputmode="numeric" dir="ltr"><small>۰ تا ۱٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰ تومان</small></label>
+            <p class="field-error" data-error-for="price" role="alert" hidden></p>
+          </div>
+        </details>
+        <label class="field"><span>بازهٔ سرویس (کیلومتر)</span><input data-field="intervalKm" inputmode="numeric" dir="ltr"><small>فاصله تا تعویض بعدی، از کیلومتر زمان سرویس (مثلاً ۱۰٬۰۰۰)</small></label>
+        <p class="field-error" data-error-for="intervalKm" role="alert" hidden></p>
+        <label class="check check--due"><span>فعلاً موعد تعیین نمی‌کنم</span><input data-field="noDueDate" type="checkbox" role="switch"></label>
+        <div class="part-due" data-part-due aria-live="polite" hidden></div>
+        <p class="notice notice--error" data-field="error" role="alert" hidden></p>
+        <button class="button button--danger" type="button" data-action="removePart" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف قطعه</button>
+      </div>
+    </details>
+  </template>
+
+  <template id="dueCardTemplate">
+    <article class="surface surface--glass due-card stack">
+      <div class="card-heading"><h3 data-value="name"></h3><span class="badge" data-value="status"></span></div>
+      <dl class="facts due-card-facts">
+        <div class="due-card-next"><dt>موعد بعدی</dt><dd data-value="due"></dd><small data-value="distance" hidden></small></div>
+        <div><dt>آخرین تعویض</dt><dd data-value="lastService" dir="ltr"></dd></div>
+        <div><dt>کارکرد زمان تعویض</dt><dd data-value="lastMileage"></dd></div>
+        <div class="due-card-interval"><dt>بازهٔ تعویض</dt><dd><span data-value="interval"></span><small class="sample-origin" data-value="source" hidden></small></dd></div>
+      </dl>
+      <button class="button button--text card-link" type="button" data-action="viewPart">جزئیات قطعه<svg class="icon icon--next" aria-hidden="true"><use href="#icon-back"/></svg></button>
+    </article>
+  </template>
+
+  <template id="historyCardTemplate">
+    <article class="surface history-card stack">
+      <div class="card-heading"><h3 data-value="date" dir="ltr"></h3><p class="muted small" data-value="mileage"></p></div>
+      <ul class="part-names" data-value="parts"></ul>
+      <button class="button button--text card-link" type="button" data-action="viewService">مشاهدهٔ جزئیات<svg class="icon icon--next" aria-hidden="true"><use href="#icon-back"/></svg></button>
+    </article>
+  </template>
+
+  <template id="specialistCardTemplate">
+    <article class="surface stack specialist-card">
+      <div class="card-heading specialist-card-heading">
+        <div class="specialist-identity"><span class="specialist-avatar" aria-hidden="true"><svg class="icon"><use href="#icon-tools"/></svg></span><div class="specialist-name"><h3 data-value="name"></h3><p class="muted small" data-value="type" hidden></p></div></div>
+        <span class="badge" data-value="visitCount" hidden></span>
+      </div>
+      <p class="muted specialist-address" data-value="address" hidden></p>
+      <a class="button button--secondary specialist-phone" data-specialist-phone hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 3a13 13 0 0 1-7-7l3-2Z"/></svg><bdi data-value="phone" dir="ltr"></bdi><span>تماس</span></a>
+      <div class="specialist-card-actions"><button class="button button--text" type="button" data-action="viewSpecialist">سوابق مراجعه<svg class="icon icon--next" aria-hidden="true"><use href="#icon-back"/></svg></button></div>
+    </article>
+  </template>
+
+  <dialog id="onboardingDialog" class="guide-dialog" aria-labelledby="guideTitle">
+    <div class="stack">
+      <div class="section-heading"><span id="guideProgress" class="guide-chip" role="status">انتخاب مسیر</span><button class="button button--icon" id="guideClose" type="button" aria-label="بستن راهنما">×</button></div>
+      <div class="guide-progress-track" aria-hidden="true" hidden><span id="guideProgressBar"></span></div>
+      <h2 id="guideTitle" tabindex="-1">از کجا شروع کنیم؟</h2>
+      <div id="guideContent" class="stack"></div>
+      <p id="guideError" class="notice notice--error" role="alert" hidden></p>
+      <div class="actions guide-actions">
+        <button id="guideNext" class="button button--primary" type="button">ادامه</button>
+        <button id="guideFinish" class="button button--primary" type="button" hidden>شروع کار</button>
+        <button id="guideBack" class="button button--secondary" type="button" hidden>قبلی</button>
+      </div>
+      <button id="guideSkip" class="button button--text full" type="button">فعلاً رد می‌کنم</button>
+    </div>
+  </dialog>
+  <dialog id="choiceSheet" class="choice-sheet" aria-labelledby="choiceTitle">
+    <div class="stack">
+      <div class="section-heading"><h2 id="choiceTitle">انتخاب</h2><button class="button button--text" type="button" data-action="closeChoice">انصراف</button></div>
+      <label class="field"><span>جست‌وجو</span><input id="choiceSearch" type="search" autocomplete="off"></label>
+      <div id="choiceItems" class="stack" aria-label="گزینه‌ها"></div>
+    </div>
+  </dialog>
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <form method="dialog" class="stack">
+      <h2 id="confirmTitle"></h2><p id="confirmMessage"></p>
+      <div class="field" id="confirmInputField" hidden><label for="confirmInput"></label><input id="confirmInput" dir="ltr"><p id="confirmInputError" class="field-error" role="alert" hidden></p></div>
+      <div class="actions"><button class="button button--secondary" value="cancel" autofocus>انصراف</button><button id="confirmAction" class="button button--danger" value="confirm">تأیید</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="shareDialog" aria-labelledby="shareTitle">
+    <form method="dialog" class="stack">
+      <h2 id="shareTitle">اشتراک‌گذاری سرویس</h2>
+      <label class="check"><input id="sharePrices" type="checkbox">نمایش قیمت‌ها</label>
+      <label class="check"><input id="shareLocation" type="checkbox">نمایش محل تعویض</label>
+      <img id="sharePreview" alt="پیش‌نمایش خلاصهٔ سرویس" hidden>
+      <p id="shareStatus" role="status" hidden></p>
+      <div class="actions"><button class="button button--secondary" value="close">بستن</button><button class="button button--primary" type="button" data-action="downloadShare">دریافت تصویر</button><button class="button button--secondary" type="button" data-action="nativeShare" hidden>اشتراک‌گذاری</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="specialistDialog" aria-labelledby="specialistFormTitle">
+    <form id="specialistForm" class="stack" novalidate>
+      <h2 id="specialistFormTitle">افزودن متخصص</h2>
+      <label class="field"><span>نام متخصص</span><input name="name" maxlength="120" required></label>
+      <label class="field"><span>نوع خدمات</span><input name="category" maxlength="120"></label>
+      <label class="field"><span>شماره تماس</span><input name="phone" type="tel" dir="ltr"></label>
+      <label class="field"><span>نشانی</span><textarea name="address" maxlength="500"></textarea></label>
+      <label class="field"><span>یادداشت</span><textarea name="notes" maxlength="1000"></textarea></label>
+      <p id="specialistFormError" class="notice notice--error" role="alert" tabindex="-1" hidden></p>
+      <div class="actions"><button class="button button--primary" type="submit">ذخیره متخصص</button><button class="button button--secondary" type="submit" formmethod="dialog" formnovalidate value="cancel">انصراف</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

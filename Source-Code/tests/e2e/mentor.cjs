@@ -1,0 +1,211 @@
+const {chromium}=require('playwright')
+const {createServer}=require('../../server')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await chromium.launch({channel:'chrome'})
+  const server=createServer(':memory:')
+  try{
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+    const url='http://127.0.0.1:'+server.address().port+'/'
+    const page=await browser.newPage({viewport:{width:390,height:844}})
+    page.setDefaultTimeout(7000)
+    const errors=[]
+    page.on('pageerror',error=>errors.push(error.message))
+    await page.goto(url)
+    await page.waitForSelector('#landingHow')
+    assert.equal(await page.locator('.landing-features article').count(),4)
+    assert.equal(await page.locator('#authPanel').isVisible(),false)
+    assert.equal(await page.locator('#landingFinalTitle').isVisible(),true)
+    for(const width of [320,390,1280]){
+      await page.setViewportSize({width,height:800})
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+    }
+    await page.emulateMedia({reducedMotion:'reduce'})
+    assert.equal(await page.locator('.landing-art').evaluate(el=>getComputedStyle(el).animationName),'none')
+    await page.click('#landingBottomSignup')
+    await page.waitForSelector('#registrationForm')
+    await page.click('[data-action=backToLanding]')
+    if(process.env.MENTOR_SHOTS)await page.screenshot({path:require('node:path').join(process.env.MENTOR_SHOTS,'mentor-landing.png'),fullPage:true})
+    const origin=url.slice(0,-1)
+    const reg=await page.request.post(url+'api/auth/register',{headers:{origin},data:{mobile:'09120000045',password:'local-guide-test'}})
+    assert.equal(reg.status(),201)
+    const onboarding=async p=>(await (await p.request.get(url+'api/onboarding')).json())
+    const status=async p=>(await onboarding(p)).completed
+    const posted=[]
+    page.on('request',request=>{
+      if(request.method()==='POST'&&request.url().endsWith('/api/onboarding')) posted.push(request.postDataJSON())
+    })
+    const checkLocalPrivacy=async()=>assert.deepEqual(await page.evaluate(()=>({
+      local:Object.keys(localStorage).filter(key=>key!=='mashin-theme'),
+      session:Object.keys(sessionStorage).filter(key=>!key.startsWith('mashin-man:active:')),
+    })),{local:[],session:[]})
+    let releaseGuide
+    const guideGate=new Promise(resolve=>releaseGuide=resolve)
+    await page.route('**/api/onboarding',async route=>{await guideGate;await route.continue()},{times:1})
+    await page.goto(url)
+    await page.waitForSelector('#dashboardContent')
+    try{await page.waitForFunction(()=>!document.querySelector('#homeView').inert,{},{timeout:3000})}
+    finally{releaseGuide()}
+    await page.waitForSelector('#welcomeGuide')
+    await page.waitForSelector('#garageEmpty')
+    assert.equal(await page.locator('#openServiceForm').isVisible(),false)
+    assert.equal(await status(page),false)
+    if(process.env.MENTOR_SHOTS)await page.screenshot({path:require('node:path').join(process.env.MENTOR_SHOTS,'mentor-home.png'),fullPage:true})
+    const visible=selector=>page.locator(selector).waitFor()
+    const dialog=page.locator('#onboardingDialog')
+    async function guide(){
+      await page.click('#reopenGuide')
+      await dialog.waitFor()
+      assert.equal(await dialog.getAttribute('aria-labelledby'),'guideTitle')
+    }
+    async function finish(){
+      await page.click('#guideFinish')
+      await dialog.waitFor({state:'hidden'})
+    }
+    async function closeService(){
+      await page.click('#cancelService')
+      if(await page.locator('#confirmDialog').isVisible())await page.click('#confirmAction')
+      await visible('#homeView')
+    }
+    const checks=async()=>{
+      for(const colorScheme of ['light','dark']){
+        await page.emulateMedia({colorScheme,reducedMotion:'reduce'})
+        for(const width of [320,390]){
+          await page.setViewportSize({width,height:844})
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+          const metrics=await dialog.evaluate(node=>{const r=node.getBoundingClientRect()
+            return {width:r.width,inner:innerWidth,scroll:node.scrollWidth,client:node.clientWidth,focus:node.contains(document.activeElement)}
+          })
+          assert.ok(metrics.width<=metrics.inner && metrics.scroll<=metrics.client+1 && metrics.focus)
+          await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,colorScheme)
+        }
+      }
+      await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'})
+    }
+    await page.click('#beginGuide')
+    await visible('#garageView')
+    await page.click('#cancelGarage')
+    await visible('#garageEmpty')
+    assert.equal(await status(page),false,'adding or skipping vehicle before completion must not complete the guide')
+    await page.click('#skipWelcomeGuide')
+    await page.locator('#welcomeGuide').waitFor({state:'hidden'})
+    assert.equal(await status(page),true)
+    assert.deepEqual(posted,[{}])
+    await page.reload()
+    await visible('#garageEmpty')
+    assert.equal(await page.locator('#welcomeGuide').isVisible(),false)
+    await guide()
+    await checks()
+    await page.click('#guideClose')
+    await dialog.waitFor({state:'hidden'})
+    assert.equal(await page.locator('#reopenGuide').evaluate(n=>n===document.activeElement),true)
+    await guide()
+    await finish()
+    await visible('#garageView')
+    await page.click('#cancelGarage')
+    await visible('#garageEmpty')
+    await guide()
+    await finish()
+    await visible('#garageView')
+    await page.fill('#garageForm [name=model]','test-car')
+    await page.click('#garageForm [type=submit]')
+    await page.waitForSelector('#vehicleModel:text-is("test-car")')
+    async function chooseGoal(goal,knows){
+      await guide()
+      const choice=page.locator('[data-guide-choice='+goal+']')
+      assert.equal(await page.locator('[data-guide-choice][aria-pressed=true]').count(),0)
+      assert.equal(await page.locator('#guideFinish').isVisible(),false)
+      await choice.click()
+      assert.equal(await choice.getAttribute('aria-pressed'),'true')
+      if(knows && await page.locator('#guideNext').isVisible()) {
+        await page.click('#guideNext')
+        await page.locator('[data-guide-choice='+knows+']').click()
+      }
+      await visible('#guideFinish')
+    }
+    // No mileage and unknown: reminder work can begin with a real service.
+    await chooseGoal('reminders','unknown')
+    await checks()
+    await finish()
+    await visible('#serviceForm')
+    await closeService()
+    // Goal changes after going back, selected state and keyboard remain functional.
+    await guide()
+    await page.click('[data-guide-choice=reminders]')
+    await page.click('#guideNext')
+    await page.click('#guideBack')
+    assert.equal(await page.locator('[data-guide-choice=reminders]').getAttribute('aria-pressed'),'true')
+    await page.click('#guideClose')
+    await chooseGoal('reminders','known')
+    await finish()
+    await visible('#mileageForm')
+    await page.fill('#currentKm','60000')
+    await page.click('#updateKm')
+    await page.waitForSelector('#vehicleMileage:has-text("۶۰٬۰۰۰")')
+    // History with no records points to first service rather than an empty list.
+    await chooseGoal('history')
+    await finish()
+    await visible('#serviceForm')
+    await visible('#serviceGuideHint')
+    await closeService()
+    // Cost goals without records include a concrete, useful cue before first service.
+    await chooseGoal('cost')
+    await finish()
+    await visible('#serviceForm')
+    await visible('#serviceGuideHint')
+    assert.match(await page.locator('#serviceGuideHint').textContent(),/هزینه|قیمت|رسید/)
+    assert.equal(await page.locator('#serviceKm').evaluate(n=>n===document.activeElement),true)
+    await page.fill('#serviceKm','60000')
+    await page.locator('[data-field=type]').selectOption('engine_oil')
+    await page.click('[data-part-options] summary')
+    await page.fill('[data-field=price]','120000')
+    await page.click('#saveService')
+    await visible('#monthlyReport')
+    await page.waitForFunction(()=>document.querySelector('#monthServiceCount').textContent.trim()==='۱')
+    assert.match(await page.locator('#monthKnownCost').textContent(),/۱۲۰٬۰۰۰/)
+    // Existing data changes destinations: cost goes directly to the monthly summary.
+    await chooseGoal('cost')
+    await finish()
+    await visible('#monthlyReport')
+    assert.equal(await page.evaluate(()=>document.querySelector('#monthlyReport').contains(document.activeElement)||document.activeElement.id==='monthlyReport'),true)
+    await chooseGoal('reminders')
+    await finish()
+    await visible('#partsPanel')
+    assert.equal(await page.locator('#allPartsList article').count(),1)
+    await page.click('[data-view=homeView]')
+    await chooseGoal('history')
+    await finish()
+    await visible('#historyPanel')
+    assert.equal(await page.locator('#historyList article').count(),1)
+    await page.click('[data-view=homeView]')
+    await checkLocalPrivacy()
+    assert.deepEqual(posted,[{}],'record completion once; never send answers')
+    await page.reload()
+    await visible('#dashboardContent')
+    assert.equal(await page.locator('#welcomeGuide').isVisible(),false)
+    for(const width of [320,390,1050]){
+      await page.setViewportSize({width,height:800})
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+    }
+    const second=await browser.newPage()
+    const other=await second.request.post(url+'api/auth/register',{headers:{origin},data:{mobile:'09120000046',password:'local-guide-test',model:'other-car'}})
+    assert.equal(other.status(),201)
+    await second.goto(url)
+    await second.waitForSelector('#welcomeGuide')
+    assert.equal(await status(second),false)
+    await second.click('#beginGuide')
+    await second.waitForSelector('#onboardingDialog[open]')
+    await second.click('#guideClose')
+    await second.waitForSelector('#onboardingDialog',{state:'hidden'})
+    assert.equal(await status(second),false)
+    await second.click('#beginGuide')
+    await second.click('#guideSkip')
+    await second.waitForSelector('#welcomeGuide',{state:'hidden'})
+    assert.equal(await status(second),true)
+    assert.match(await second.locator('#monthKnownCost').textContent(),/ثبت نشده/)
+    assert.equal(await status(page),true)
+    assert.deepEqual(errors,[])
+    console.log('Mentor onboarding: real goal-based destinations, zero-car skip/replay, close/back, account-specific completion only, monthly report and responsive light/dark passed')
+  }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

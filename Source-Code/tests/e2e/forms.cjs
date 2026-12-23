@@ -1,0 +1,203 @@
+const {chromium} = require('playwright')
+const {createServer} = require('../../server')
+const {vehicleHeaders}=require('../client/vehicle.cjs')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const out = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'mashin-qa-'))
+console.log(out)
+
+async function run(){
+  const browser = await chromium.launch({channel:'chrome'})
+  const server = createServer(':memory:')
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  const url = 'http://127.0.0.1:'+server.address().port+'/'
+  const p = await browser.newPage({viewport:{width:320,height:760},reducedMotion:'reduce'})
+  p.setDefaultTimeout(4500)
+  const l = s=>p.locator(s)
+  const cards = l('#partsList [data-part-id]')
+  const last = key=>cards.last().locator('[data-field='+key+']')
+  const ids = ()=>cards.evaluateAll(ns=>ns.map(n=>n.dataset.partId))
+  const shot = name=>p.screenshot({path:path.join(out,name+'.png'),animations:'disabled'})
+  const rows = async()=> (await (await p.request.get(url+'api/services',{headers:await vehicleHeaders(p,url)})).json()).items
+  const add = ()=>p.click('#addPart')
+  const close = row=>row.locator('summary').first().click()
+  const cancel = async()=>{
+    await p.click('#cancelService')
+    await p.click('#confirmAction')
+  }
+  const start = async()=>{
+    await p.click('#openServiceForm')
+    await p.fill('#serviceKm','64000')
+  }
+  try{
+    const registration = await p.request.post(url+'api/auth/register',{headers:{origin:url.slice(0,-1)},data:{
+      mobile:'09120000002',model:'آزمایشی',password:crypto.randomUUID().slice(0,12)}})
+    assert.equal(registration.status(),201)
+    await p.goto(url)
+    await start()
+    assert.ok(await cards.first().locator('[data-action=removePart]').isDisabled())
+    for(const [type,price] of [['engine_oil','800000'],['oil_filter','150000'],['air_filter','']]){
+      if(type!=='engine_oil') await add()
+      await last('type').selectOption(type)
+      if(price){
+        await cards.last().locator('[data-part-options] summary').click()
+        await last('price').fill(price)
+      }
+    }
+    await close(cards.first())
+    assert.match(await l('#serviceTotal').innerText(),/۹۵۰٬۰۰۰/)
+    const before = await ids()
+    await cards.nth(1).locator('[data-action=removePart]').click()
+    await last('intervalKm').fill('4000')
+    assert.deepEqual(await ids(),[before[0],before[2]])
+    assert.match(await l('#serviceTotal').innerText(),/۸۰۰٬۰۰۰/)
+    await p.click('#cancelService')
+    await p.click('#confirmDialog [value=cancel]')
+    await close(cards.first())
+    assert.equal(await cards.first().locator('[data-field=price]').inputValue(),'۸۰۰٬۰۰۰')
+    assert.equal(await last('intervalKm').inputValue(),'۴٬۰۰۰')
+    await shot('Q01-Q09')
+    console.log('Q01 Q09 totals and values retained')
+    await cancel()
+    await start()
+    for(const name of ['فيلتر هوا','فیلتر هوا']){
+      if(name==='فیلتر هوا') await add()
+      await last('type').selectOption('other')
+      await last('customName').fill(name)
+    }
+    await close(cards.first())
+    await p.click('#saveService')
+    assert.equal((await rows()).length,0)
+    await shot('Q02')
+    assert.ok(await cards.first().evaluate(n=>n.open && n.contains(document.activeElement)))
+    assert.equal(await cards.locator('[data-problem]:visible').count(),2)
+    console.log('Q02 Q27',await cards.evaluateAll(ns=>ns.map(n=>({
+      open:n.open,focused:n.contains(document.activeElement),messages:[...n.querySelectorAll('[role=alert]')].map(e=>e.textContent).filter(Boolean)
+    }))))
+    await cancel()
+    await start()
+    await last('type').selectOption('other')
+    await p.click('#saveService')
+    assert.equal((await rows()).length,0)
+    console.log('Q01 empty custom name rejected')
+    await last('type').selectOption('engine_oil')
+    for(const [selector,value] of [['#serviceKm','60.5'],['#date','1499/01/01'],['[data-field=intervalKm]','0'],['[data-field=intervalKm]','-1']]){
+      const input = l('#serviceForm '+selector)
+      const old = await input.inputValue()
+      await input.fill(value)
+      await p.click('#saveService')
+      assert.equal((await rows()).length,0)
+      console.log('Q03',value,await p.evaluate(()=>document.activeElement.id||document.activeElement.dataset.field))
+      await input.fill(old)
+    }
+    await p.click('#saveService')
+    await p.waitForSelector('#dueKm:has-text("۶۹٬۰۰۰")')
+    const [saved] = await rows()
+    assert.equal(saved.parts[0].intervalSource,'sample')
+    assert.equal(saved.specialistId,null)
+    await shot('Q26')
+    const invalid = async changes=>{
+      const data = {id:crypto.randomUUID(),operationId:crypto.randomUUID(),date:saved.date,
+        expectedVersion:null,expectedCurrentKm:null,pendingCurrentKm:null,specialistId:null,
+        newSpecialist:null,serviceLocation:null,serviceKm:64000,
+        parts:[{id:crypto.randomUUID(),type:'engine_oil'}],...changes}
+      data.parts = data.parts.map(part=>({preserveInterval:false,noDueDate:false,brand:null,customName:null,intervalKm:null,price:null,...part}))
+      const r = await p.request.post(url+'api/services',{headers:{origin:url.slice(0,-1),...await vehicleHeaders(p,url)},data})
+      assert.equal(r.status(),422)
+      const fields = (await r.json()).errors.map(e=>e.field)
+      const expected = changes.parts?.length===1?'price':Object.keys(changes)[0]
+      console.log('Q16',fields)
+      assert.ok(fields.includes(expected))
+      assert.equal((await rows()).length,1)
+    }
+    await invalid({serviceLocation:'ب'.repeat(501)})
+    await invalid({serviceKm:10000000})
+    await invalid({parts:[{id:crypto.randomUUID(),type:'engine_oil',price:1000000000001}]})
+    await invalid({parts:Array.from({length:31},(_,i)=>({id:crypto.randomUUID(),type:'other',customName:'قطعه '+i}))})
+    console.log('Q04 Q26 minimal service')
+    await start()
+    await last('type').selectOption('oil_filter')
+    await p.click('#serviceFields > details > summary')
+    const fixture = async type=>({
+      name:'sample.'+type,mimeType:'image/'+type,
+      buffer:Buffer.from(await p.evaluate(t=>document.createElement('canvas').toDataURL('image/'+t).split(',')[1],type),'base64')
+    })
+    await p.setInputFiles('#receiptImage',await fixture('png'))
+    await p.waitForSelector('#serviceForm img')
+    await p.route('**/receipt',route=>route.abort(),{times:1})
+    await p.click('#saveService')
+    await p.getByText('رسید ذخیره نشد',{exact:false}).first().waitFor()
+    await shot('Q08')
+    await l('#recentHistoryList button').first().click()
+    for(const format of ['jpeg','webp','png']){
+      const chooser = p.waitForEvent('filechooser')
+      await p.click('[data-action=retryReceipt]')
+      const uploaded = p.waitForResponse(r=>r.request().method()==='PUT' && r.url().endsWith('/receipt'))
+      await (await chooser).setFiles(await fixture(format))
+      assert.equal((await uploaded).status(),200)
+      await p.waitForSelector('#savedReceipt')
+      assert.equal((await rows()).length,2)
+      console.log('Q08 retry',format)
+    }
+    await p.click('[data-action=deleteService]')
+    await p.click('#confirmAction')
+    await p.waitForSelector('#homeView')
+    assert.equal((await rows()).length,1)
+    await start()
+    await last('type').selectOption('engine_oil')
+    await last('intervalKm').fill('4000')
+    await p.click('#saveService')
+    await p.waitForSelector('#dueKm:has-text("۶۸٬۰۰۰")')
+    assert.equal((await rows())[0].parts[0].intervalSource,'owner')
+    console.log('Q04 owner interval')
+    await start()
+    for(let i=1;i<=30;i++){
+      if(i>1) await add()
+      await last('type').selectOption('other')
+      await last('customName').fill('قطعه آزمایشی '+i+' '+ 'الف'.repeat(33))
+    }
+    assert.ok(await l('#addPart').isDisabled())
+    await last('intervalKm').fill('1000001')
+    await p.click('#saveService')
+    assert.equal((await rows()).length,2)
+    await last('intervalKm').fill('')
+    await l('#addPart').scrollIntoViewIfNeeded()
+    await shot('Q16')
+    await p.click('#saveService')
+    await p.waitForSelector('#homeView')
+    assert.equal((await rows())[0].parts.length,30)
+    for(const width of [320,360,390]){
+      await p.setViewportSize({width,height:760})
+      console.log('Q11',width,await p.evaluate(()=>document.documentElement.scrollWidth))
+      await shot('Q11-'+width)
+    }
+    await l('#recentHistoryList button').first().click()
+    await p.click('[data-action=shareService]')
+    await p.waitForSelector('#sharePreview')
+    const wait = p.waitForEvent('download')
+    await p.click('[data-action=downloadShare]')
+    const target = path.join(out,'long.png')
+    await (await wait).saveAs(target)
+    const external = await browser.newPage()
+    await external.goto(require('node:url').pathToFileURL(target).href)
+    console.log('Q18',await external.evaluate(()=>[document.images[0].naturalWidth,document.images[0].naturalHeight]))
+    await p.click('#shareDialog [value=close]')
+    await p.click('#serviceDetailView [data-action=back]')
+    await p.waitForSelector('#homeView')
+    await p.evaluate(()=>document.documentElement.dataset.glass='off')
+    await p.keyboard.press('Tab')
+    console.log('Q25',await p.evaluate(()=>[matchMedia('(prefers-reduced-motion: reduce)').matches,
+      getComputedStyle(document.querySelector('.surface--glass')).backdropFilter,document.activeElement.tagName]))
+    await shot('Q25')
+    await p.click('[data-view=settingsView]')
+    await p.click('[data-action=deleteAccount]')
+    await p.click('#confirmDialog [value=cancel]')
+    assert.equal((await rows()).length,3)
+    console.log('Q13 cancelled deletion')
+  }catch(e){
+    await shot('failure')
+    throw e
+  }finally{await browser.close();server.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

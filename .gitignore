@@ -1,0 +1,73 @@
+# Node dependencies and tooling
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/cache/
+.pnp.*
+.nyc_output/
+coverage/
+dist/
+build/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local databases and SQLite journal files
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+*.sqlite.bak
+*.sqlite3.bak
+*.db.bak
+
+# Private runtime data and receipts
+data/
+private/
+uploads/
+receipts/
+backups/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials/
+keys/
+credentials.json
+secrets.json
+service-account*.json
+id_rsa
+id_ed25519
+
+# Temporary files, logs, test and demo outputs
+tmp/
+temp/
+.cache/
+logs/
+*.log
+*.tmp
+*.bak
+*.swp
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local editor and agent caches
+.serena/

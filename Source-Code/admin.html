@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>مدیریت پشتیبانی | ماشین من</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon.png?v=2">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/client/admin.js"></script>
+</head>
+<body class="admin-body">
+<main class="admin-main stack">
+<header class="surface admin-header"><div><small class="muted">ماشین من</small><h1>مدیریت پشتیبانی</h1></div><button id="adminLogout" class="button button--secondary" type="button" hidden>خروج</button></header>
+<p id="adminNotice" class="notice notice--error" role="alert" hidden></p>
+<p id="adminProgress" role="status" class="muted"></p>
+<button id="adminRetry" class="button button--secondary" type="button" hidden>تلاش مجدد برای بررسی نشست</button>
+<form id="adminLogin" class="surface stack admin-login" hidden>
+<h2>ورود به پنل مدیریت</h2><p class="muted">این پنل مخصوص تیم پشتیبانی است.</p>
+<div class="field"><label for="adminUsername">نام کاربری</label><input id="adminUsername" name="username" autocomplete="username" dir="ltr" maxlength="40" required></div>
+<div class="field"><label for="adminPassword">رمز عبور</label><input id="adminPassword" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="128" required></div>
+<button class="button button--primary full" type="submit">ورود</button>
+</form>
+<section id="adminDashboard" class="stack" hidden>
+<div class="admin-stats">
+<article class="surface"><small>باز</small><strong data-count="open">—</strong></article>
+<article class="surface"><small>در حال بررسی</small><strong data-count="in_review">—</strong></article>
+<article class="surface"><small>بسته</small><strong data-count="closed">—</strong></article>
+</div>
+<section class="surface stack"><div class="section-heading"><h2>درخواست‌ها</h2><button id="adminRefresh" type="button" class="button button--secondary">به‌روزرسانی</button></div>
+<p id="adminEmpty" class="muted" hidden>هنوز درخواستی ثبت نشده است.</p><div id="adminTickets" class="stack"></div>
+<button id="adminMore" type="button" class="button button--secondary" hidden>درخواست‌های بیشتر</button></section>
+</section>
+<section id="adminThread" class="stack" hidden>
+<button id="adminBack" type="button" class="button button--secondary">بازگشت به درخواست‌ها</button>
+<div class="surface stack"><h2 id="adminSubject"></h2><span id="adminThreadStatus" class="badge"></span><small id="adminReference" dir="ltr" class="muted"></small><small id="adminMeta" class="muted"></small>
+<form id="adminStatusForm" class="stack"><fieldset id="adminStatus" class="stack"><legend>وضعیت درخواست</legend><div class="support-options support-status-options admin-status-options"><label><input type="radio" name="status" value="open" required><span>باز</span></label><label><input type="radio" name="status" value="in_review"><span>در حال بررسی</span></label><label><input type="radio" name="status" value="closed"><span>بسته</span></label></div></fieldset><button type="submit" class="button button--secondary">ذخیره وضعیت</button></form></div>
+<div class="surface stack"><h2>گفتگو</h2><button id="adminOlder" type="button" class="button button--secondary" hidden>پیام‌های قبلی</button><ol id="adminMessages" class="support-messages stack"></ol>
+<p id="adminClosedNotice" class="surface small muted" role="status" hidden>این درخواست بسته است. برای ارسال پاسخ، ابتدا وضعیت را به باز یا در حال بررسی تغییر دهید.</p><form id="adminReplyForm" class="stack"><div class="field"><label for="adminReply">پاسخ به کاربر</label><textarea id="adminReply" rows="4" maxlength="4000" placeholder="پاسخ خود را بنویسید…" required></textarea></div><button type="submit" class="button button--primary">ارسال پاسخ</button></form></div>
+</section>
+</main></body></html>

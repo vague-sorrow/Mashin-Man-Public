@@ -1,0 +1,4 @@
+Vazirmatn variable font, Arabic and Latin WOFF2 subsets
+Source: @fontsource-variable/vazirmatn 5.3.1
+Upstream: https://github.com/rastikerdar/vazirmatn
+License: SIL Open Font License 1.1 (see LICENSE).
