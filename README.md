@@ -3,7 +3,7 @@
   <h1>ماشین من | Mashin Man</h1>
   <p><strong>نگهداری از خودرو، ساده‌تر و منظم‌تر.</strong></p>
   <p>وب‌اپ فارسی، راست‌چین و چندخودرویی برای ثبت سوابق سرویس، موعد تعویض قطعات و مدیریت کارکرد و هزینه.</p>
-  <p><a href="https://mashin-man-production.up.railway.app/">نسخه آنلاین</a> · <a href="Context/Product-Spec.md">اسپک</a> · <a href="Demo/Release-QA.md">کنترل کیفیت</a></p>
+  <p><a href="https://mashin-man-production.up.railway.app/">نسخه آنلاین</a> · <a href="https://mashin-man-production.up.railway.app/admin">پنل مدیریت پشتیبانی</a> · <a href="Context/Product-Spec.md">اسپک</a> · <a href="Demo/Release-QA.md">کنترل کیفیت</a></p>
   <p><code>Node.js 24</code> · <code>SQLite</code> · <code>HTML / CSS / JavaScript</code> · <code>PWA / RTL</code></p>
 </div>
 
@@ -35,6 +35,18 @@ node server.js
 node --test
 ```
 [راهنمای اجرا و تنظیم متغیرهای محیطی](Source-Code/README.md). بدون کلید واقعی، ارسال واقعی و جست‌وجوی نشان فعال نیستند؛ رمز و کلید باید بیرون مخزن بمانند.
+
+## تحویل پروژه StarCoach
+
+| خروجی | دسترسی |
+| --- | --- |
+| محصول نهایی | [وب‌اپ ماشین من](https://mashin-man-production.up.railway.app/) |
+| مدیریت پشتیبانی | [پنل مستقل مدیر](https://mashin-man-production.up.railway.app/admin)؛ دسترسی با حساب جداگانه، اطلاعات ورود از کانال خصوصی به منتور داده می‌شود |
+| اسپک و جزئیات فنی | [اسپک محصول](Context/Product-Spec.md) · [طراحی](Notes/Design.md) · [قرارداد فنی](Notes/Technical.md) · [معیارها و برنامه آزمون](Notes/QA-Plan.md) |
+| پرامپت‌های مستند پروژه | [فهرست و توضیح منشأ فایل‌ها](Prompts/README.md) |
+| بازخورد منتور و تغییرات | [خلاصه بازخورد](Notes/Mentor-Feedback.md) · [گزارش کامل تغییرات](Notes/Feedback-and-Changes.md) |
+| کنترل کیفیت | [گزارش انتشار](Demo/Release-QA.md) · [تصاویر نمونهٔ عملکرد](Demo/preview) |
+| پژوهش فاز اول و ویدئوی دمو | گزارش پژوهش و شواهد در بستهٔ خصوصی جداگانه تحویل می‌شوند؛ ویدئوی به‌روز فاز دوم جداگانه در سامانه تحویل داده می‌شود. |
 
 ## مستندات
 - [خلاصه پژوهش و محدودیت‌ها](Context/Research-Overview.md)
